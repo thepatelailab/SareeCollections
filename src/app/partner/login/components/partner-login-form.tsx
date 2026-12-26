@@ -8,7 +8,7 @@ import {
   signInWithEmailAndPassword,
 } from 'firebase/auth';
 import { useAuth, useFirestore } from '@/firebase';
-import { doc, setDoc, getDocs, collection, query, where } from 'firebase/firestore';
+import { doc, setDoc, getDocs, collection, query, where, getDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -41,9 +41,10 @@ export function PartnerLoginForm() {
 
   const getApprovedRequest = async (emailToCheck: string) => {
     if (!firestore) return null;
+    const cleanEmail = emailToCheck.trim().toLowerCase();
     const q = query(
       collection(firestore, 'wholesalerRequests'), 
-      where('email', '==', emailToCheck.trim()),
+      where('email', '==', cleanEmail),
       where('status', '==', 'approved')
     );
     const snap = await getDocs(q);
@@ -58,42 +59,70 @@ export function PartnerLoginForm() {
     setIsLoading(true);
 
     try {
-      let approvedRequest = null;
-      if (action === 'signup') {
-        approvedRequest = await getApprovedRequest(email);
-        if (!approvedRequest) {
-          toast({
-            variant: 'destructive',
-            title: 'Verification Failed',
-            description: 'This email is not authorized. Please apply for partner approval first.',
-          });
-          setIsLoading(false);
-          return;
-        }
+      // Step 1: Check for an approved partner request (Case-insensitive)
+      const approvedRequest = await getApprovedRequest(email);
+
+      if (action === 'signup' && !approvedRequest) {
+        toast({
+          variant: 'destructive',
+          title: 'Verification Failed',
+          description: 'This email is not authorized. Please apply for partner approval first.',
+        });
+        setIsLoading(false);
+        return;
       }
 
       let finalUser;
       if (action === 'signup') {
-        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        finalUser = userCredential.user;
+        try {
+          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+          finalUser = userCredential.user;
+        } catch (err: any) {
+          if (err.code === 'auth/email-already-in-use') {
+            // User already has an account, try logging them in instead of failing
+            const userCredential = await signInWithEmailAndPassword(auth, email, password);
+            finalUser = userCredential.user;
+          } else {
+            throw err;
+          }
+        }
       } else {
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
         finalUser = userCredential.user;
       }
 
-      // Set the role and initial profile data
+      // Step 2: Sync role and profile data
       const userRef = doc(firestore, 'users', finalUser.uid);
-      const updateData: any = { role: 'wholesaler' };
-      if (approvedRequest) {
-        updateData.businessName = approvedRequest.name;
+      const userSnap = await getDoc(userRef);
+      const currentData = userSnap.exists() ? userSnap.data() : {};
+      const currentRole = currentData.role;
+
+      // Upgrade role to wholesaler if they are approved and not already an admin
+      if (approvedRequest && currentRole !== 'admin') {
+        await setDoc(userRef, { 
+          role: 'wholesaler',
+          businessName: approvedRequest.name,
+          email: finalUser.email,
+          updatedAt: new Date()
+        }, { merge: true });
+      } else if (!approvedRequest && currentRole !== 'admin' && currentRole !== 'wholesaler') {
+        // If they are logging in on the partner page but aren't approved/authorized
+        toast({
+          variant: 'destructive',
+          title: 'Access Restricted',
+          description: 'Your account is not approved for the partner portal.',
+        });
+        await refetchUserProfile();
+        router.push('/');
+        setIsLoading(false);
+        return;
       }
       
-      await setDoc(userRef, updateData, { merge: true });
       await refetchUserProfile();
 
       toast({
-        title: action === 'signup' ? 'Verification Successful!' : 'Sign In Successful!',
-        description: action === 'signup' ? 'Your partner account has been created.' : 'Welcome back to your dashboard.',
+        title: 'Authentication Successful!',
+        description: 'Accessing your partner dashboard...',
       });
 
       router.push(redirectUrl);
@@ -142,6 +171,7 @@ export function PartnerLoginForm() {
                   <Label className="text-primary font-bold ml-1">Work Email</Label>
                   <Input 
                     type="email" 
+                    placeholder="your@email.com"
                     className="bg-[#EBF1FF] border-none h-14 rounded-xl px-4 text-primary focus-visible:ring-primary/20" 
                     value={email} 
                     onChange={e => setEmail(e.target.value)} 
