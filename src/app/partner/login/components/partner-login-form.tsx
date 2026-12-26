@@ -1,9 +1,10 @@
+
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth, useFirestore, useUser } from '@/firebase';
-import { doc, setDoc, getDocs, collection, query, where, getDoc } from 'firebase/firestore';
+import { doc, setDoc, getDocs, collection, query, where } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -17,14 +18,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, ShieldCheck, AlertCircle, UserCheck, ArrowRight, LogOut } from 'lucide-react';
+import { Loader2, ShieldCheck, UserCheck, ArrowRight, LogOut } from 'lucide-react';
 import { useAppContext } from '@/components/providers/app-provider';
 import Link from 'next/link';
 
 export function PartnerLoginForm() {
   const auth = useAuth();
   const firestore = useFirestore();
-  const { user: currentUser, isUserLoading } = useUser();
+  const { user: currentUser } = useUser();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
@@ -40,17 +41,22 @@ export function PartnerLoginForm() {
     if (!firestore) return null;
     const cleanEmail = emailToCheck.trim().toLowerCase();
     
-    const q = query(
-      collection(firestore, 'wholesalerRequests'), 
-      where('email', 'in', [cleanEmail, emailToCheck.trim()]),
-      where('status', '==', 'approved')
-    );
-    
-    const snap = await getDocs(q);
-    if (!snap.empty) {
-      return snap.docs[0].data();
+    try {
+      const q = query(
+        collection(firestore, 'wholesalerRequests'), 
+        where('email', 'in', [cleanEmail, emailToCheck.trim()]),
+        where('status', '==', 'approved')
+      );
+      
+      const snap = await getDocs(q);
+      if (!snap.empty) {
+        return snap.docs[0].data();
+      }
+      return null;
+    } catch (e: any) {
+      console.error("Verification query blocked by rules:", e);
+      throw new Error("Access denied during verification. Please contact support.");
     }
-    return null;
   };
 
   const handleVerifyCurrentSession = async () => {
@@ -62,7 +68,7 @@ export function PartnerLoginForm() {
         toast({
           variant: 'destructive',
           title: 'Approval Not Found',
-          description: 'Your application is not approved yet. Please check your email or apply now.',
+          description: 'Your application is not approved yet or the email does not match.',
         });
         return;
       }
@@ -114,7 +120,7 @@ export function PartnerLoginForm() {
         toast({
           variant: 'destructive',
           title: 'Verification Failed',
-          description: 'This email is not authorized. Please apply for partner approval first.',
+          description: 'This email is not authorized for partnership. Please apply for approval first.',
         });
         setIsLoading(false);
         return;
@@ -134,16 +140,11 @@ export function PartnerLoginForm() {
           toast({
             variant: 'destructive',
             title: 'Account Exists',
-            description: 'You already have an account. Please switch to "Sign In" and use your existing password.',
+            description: 'You already have an account. Please sign in with your existing password.',
           });
           setIsLoading(false);
           return;
         }
-        
-        if (authErr.code === 'auth/invalid-credential' || authErr.code === 'auth/wrong-password') {
-          throw new Error("Invalid password. If you previously registered as a customer, use that password.");
-        }
-        
         throw authErr;
       }
 
@@ -151,12 +152,12 @@ export function PartnerLoginForm() {
       await setDoc(userRef, { 
         role: 'wholesaler',
         businessName: approvedRequest.name,
-        email: finalUser.email,
+        email: finalUser.email.toLowerCase(),
         updatedAt: new Date()
       }, { merge: true });
       
       await refetchUserProfile();
-      toast({ title: 'Authentication Successful!', description: 'Accessing your partner dashboard...' });
+      toast({ title: 'Success!', description: 'Accessing your partner dashboard...' });
       router.push(redirectUrl);
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Authentication Error', description: error.message });
@@ -165,7 +166,6 @@ export function PartnerLoginForm() {
     }
   };
 
-  // If user is already logged in (e.g. as a customer)
   if (currentUser && !currentUser.isAnonymous) {
     return (
       <div className="w-full max-w-md mx-auto space-y-6">
@@ -176,7 +176,7 @@ export function PartnerLoginForm() {
             </div>
             <CardTitle className="text-3xl font-headline text-primary">Welcome Back</CardTitle>
             <CardDescription className="text-muted-foreground font-medium pt-2">
-              You are signed in as <span className="text-primary font-bold">{currentUser.email}</span>
+              Signed in as <span className="text-primary font-bold">{currentUser.email}</span>
             </CardDescription>
           </CardHeader>
           <CardContent className="px-8 pb-10 space-y-4">
@@ -187,7 +187,7 @@ export function PartnerLoginForm() {
             ) : (
               <div className="space-y-4">
                 <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 text-xs text-blue-700 leading-relaxed mb-4">
-                  Existing account detected. If your partnership application was approved for this email, click below to activate your boutique.
+                  If your application was approved for this email, click below to activate your boutique features.
                 </div>
                 <Button 
                   onClick={handleVerifyCurrentSession} 
@@ -196,17 +196,12 @@ export function PartnerLoginForm() {
                 >
                   {isLoading ? <Loader2 className="animate-spin h-6 w-6" /> : 'Verify & Access Dashboard'}
                 </Button>
-                <div className="text-center pt-2">
-                  <Link href="/become-a-partner" className="text-xs text-muted-foreground hover:text-primary transition-colors underline underline-offset-4">
-                    Not approved yet? Apply for partnership
-                  </Link>
-                </div>
               </div>
             )}
           </CardContent>
           <CardFooter className="bg-muted/30 p-4 flex justify-center">
             <Button variant="ghost" size="sm" onClick={() => auth?.signOut()} className="text-destructive hover:bg-destructive/5 font-bold uppercase tracking-widest text-[10px]">
-              <LogOut className="h-3 w-3 mr-2" /> Sign Out from {currentUser.email}
+              <LogOut className="h-3 w-3 mr-2" /> Sign Out
             </Button>
           </CardFooter>
         </Card>
@@ -220,27 +215,23 @@ export function PartnerLoginForm() {
         <TabsList className="grid w-full grid-cols-2 bg-transparent h-auto p-0 mb-8 gap-4">
           <TabsTrigger 
             value="login" 
-            className="rounded-xl h-12 text-sm font-bold tracking-wider bg-[#E5E7EB]/50 data-[state=active]:bg-primary data-[state=active]:text-white transition-all shadow-none"
+            className="rounded-xl h-12 text-sm font-bold tracking-wider bg-white/50 data-[state=active]:bg-primary data-[state=active]:text-white transition-all"
           >
             Sign In
           </TabsTrigger>
           <TabsTrigger 
             value="signup" 
-            className="rounded-xl h-12 text-sm font-bold tracking-wider bg-[#E5E7EB]/50 data-[state=active]:bg-primary data-[state=active]:text-white transition-all shadow-none"
+            className="rounded-xl h-12 text-sm font-bold tracking-wider bg-white/50 data-[state=active]:bg-primary data-[state=active]:text-white transition-all"
           >
             Register
           </TabsTrigger>
         </TabsList>
 
-        <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[2rem] overflow-hidden bg-white/80 backdrop-blur-sm">
+        <Card className="border-none shadow-2xl rounded-[2rem] overflow-hidden bg-white/90 backdrop-blur-sm">
           <TabsContent value="login" className="m-0">
              <CardHeader className="p-8 pb-4">
-              <CardTitle className="text-3xl font-headline text-primary flex items-center gap-3">
-                 Welcome Back
-              </CardTitle>
-              <CardDescription className="text-muted-foreground font-medium pt-1">
-                Access your partner dashboard.
-              </CardDescription>
+              <CardTitle className="text-3xl font-headline text-primary">Welcome Back</CardTitle>
+              <CardDescription className="text-muted-foreground font-medium pt-1">Access your partner dashboard.</CardDescription>
             </CardHeader>
             <CardContent className="p-8 space-y-6">
                <div className="space-y-4">
@@ -249,7 +240,7 @@ export function PartnerLoginForm() {
                   <Input 
                     type="email" 
                     placeholder="your@email.com"
-                    className="bg-[#EBF1FF] border-none h-14 rounded-xl px-4 text-primary focus-visible:ring-primary/20" 
+                    className="bg-[#EBF1FF] border-none h-14 rounded-xl px-4" 
                     value={email} 
                     onChange={e => setEmail(e.target.value)} 
                   />
@@ -261,7 +252,7 @@ export function PartnerLoginForm() {
                   </div>
                   <Input 
                     type="password" 
-                    className="bg-[#EBF1FF] border-none h-14 rounded-xl px-4 text-primary focus-visible:ring-primary/20" 
+                    className="bg-[#EBF1FF] border-none h-14 rounded-xl px-4" 
                     value={password} 
                     onChange={e => setPassword(e.target.value)} 
                   />
@@ -269,7 +260,7 @@ export function PartnerLoginForm() {
               </div>
               <Button 
                 onClick={() => handleAuthAction('login')} 
-                className="w-full h-16 rounded-2xl text-xl font-headline bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20" 
+                className="w-full h-16 rounded-2xl text-xl font-headline bg-primary hover:bg-primary/90 shadow-lg" 
                 disabled={isLoading}
               >
                 {isLoading ? <Loader2 className="animate-spin h-6 w-6" /> : 'Sign In'}
@@ -279,40 +270,29 @@ export function PartnerLoginForm() {
 
           <TabsContent value="signup" className="m-0">
             <CardHeader className="p-8 pb-2">
-              <CardTitle className="text-3xl font-headline text-[#2D1B2E] flex items-center gap-3">
-                <div className="bg-green-100 p-1.5 rounded-md">
-                  <ShieldCheck className="h-6 w-6 text-green-600" />
-                </div>
-                Onboarding
+              <CardTitle className="text-3xl font-headline text-primary flex items-center gap-3">
+                <ShieldCheck className="h-8 w-8 text-green-600" /> Onboarding
               </CardTitle>
-              <CardDescription className="text-muted-foreground font-medium pt-1">
-                Create your account using your approved email.
-              </CardDescription>
+              <CardDescription className="text-muted-foreground font-medium pt-1">Create your partner account.</CardDescription>
             </CardHeader>
 
             <CardContent className="p-8 pt-4 space-y-6">
-              <div className="bg-[#F0FDF4] p-5 rounded-2xl border border-[#DCFCE7]">
-                <p className="text-[10px] font-black tracking-widest text-[#166534] leading-relaxed uppercase">
-                  Verification Required: Only approved email addresses can finalize registration.
-                </p>
-              </div>
-
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label className="text-[#2D1B2E] font-bold ml-1 text-sm">Approved Email</Label>
+                  <Label className="text-primary font-bold ml-1">Approved Email</Label>
                   <Input 
                     type="email" 
                     placeholder="partner@mycrochethub.in"
-                    className="bg-[#EBF1FF] border-none h-14 rounded-xl px-4 text-[#2D1B2E] focus-visible:ring-primary/20 placeholder:text-[#2D1B2E]/30" 
+                    className="bg-[#EBF1FF] border-none h-14 rounded-xl px-4" 
                     value={email} 
                     onChange={e => setEmail(e.target.value)} 
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[#2D1B2E] font-bold ml-1 text-sm">Choose Password</Label>
+                  <Label className="text-primary font-bold ml-1">Choose Password</Label>
                   <Input 
                     type="password" 
-                    className="bg-[#EBF1FF] border-none h-14 rounded-xl px-4 text-[#2D1B2E] focus-visible:ring-primary/20" 
+                    className="bg-[#EBF1FF] border-none h-14 rounded-xl px-4" 
                     value={password} 
                     onChange={e => setPassword(e.target.value)} 
                   />
@@ -321,7 +301,7 @@ export function PartnerLoginForm() {
 
               <Button 
                 onClick={() => handleAuthAction('signup')} 
-                className="w-full h-16 rounded-2xl text-xl font-headline bg-[#4CAF50] hover:bg-[#43A047] shadow-lg shadow-green-600/20 text-white transition-all transform active:scale-[0.98]" 
+                className="w-full h-16 rounded-2xl text-xl font-headline bg-green-600 hover:bg-green-700 shadow-lg text-white" 
                 disabled={isLoading}
               >
                 {isLoading ? <Loader2 className="animate-spin h-6 w-6" /> : 'Verify & Register'}
@@ -332,7 +312,7 @@ export function PartnerLoginForm() {
       </Tabs>
       
       <div className="text-center pt-4">
-        <Link href="/" className="text-sm font-bold text-[#8D7B7B] hover:text-primary transition-colors uppercase tracking-widest border-b border-transparent hover:border-[#8D7B7B]">
+        <Link href="/" className="text-sm font-bold text-muted-foreground hover:text-primary transition-colors uppercase tracking-widest">
           Return to Marketplace
         </Link>
       </div>
