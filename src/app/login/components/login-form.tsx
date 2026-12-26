@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -20,7 +21,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Settings, LayoutDashboard, User as UserIcon } from 'lucide-react';
 import { useAppContext } from '@/components/providers/app-provider';
 
-const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'bp.brpl@gmail.com';
+const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
 
 export function LoginForm() {
   const auth = useAuth();
@@ -78,9 +79,15 @@ export function LoginForm() {
       const userRef = doc(firestore, 'users', user.uid);
       const docSnap = await getDoc(userRef);
       
+      const normalizedAdminEmail = ADMIN_EMAIL?.toLowerCase().trim();
+      const userEmail = user.email?.toLowerCase().trim();
+      
       if (!docSnap.exists() || !docSnap.data()?.role) {
-        const role = user.email === ADMIN_EMAIL ? 'admin' : 'customer';
+        const role = (normalizedAdminEmail && userEmail === normalizedAdminEmail) ? 'admin' : 'customer';
         await setDoc(userRef, { role, email: user.email }, { merge: true });
+      } else if (normalizedAdminEmail && userEmail === normalizedAdminEmail && docSnap.data().role !== 'admin') {
+        // Upgrade existing account if it matches admin email from .env
+        await setDoc(userRef, { role: 'admin' }, { merge: true });
       }
       await refetchUserProfile();
     } catch (e) {}
@@ -122,7 +129,7 @@ export function LoginForm() {
       }
 
       toast({ title: 'Authentication Successful!' });
-      syncUserProfile(finalUser);
+      await syncUserProfile(finalUser);
       router.push(redirectUrl);
     } catch (error: any) {
       toast({ variant: 'destructive', title: 'Error', description: error.message });
