@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useAuth, useFirestore } from '@/firebase';
+import { useAuth, useFirestore, useUser } from '@/firebase';
 import { doc, setDoc, getDocs, collection, query, where, getDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,22 +12,24 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Loader2, ShieldCheck, AlertCircle, UserCheck, ArrowRight, LogOut } from 'lucide-react';
 import { useAppContext } from '@/components/providers/app-provider';
 import Link from 'next/link';
 
 export function PartnerLoginForm() {
   const auth = useAuth();
   const firestore = useFirestore();
+  const { user: currentUser, isUserLoading } = useUser();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
-  const { refetchUserProfile } = useAppContext();
+  const { refetchUserProfile, isWholesaler, isAdmin } = useAppContext();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -39,7 +41,6 @@ export function PartnerLoginForm() {
     if (!firestore) return null;
     const cleanEmail = emailToCheck.trim().toLowerCase();
     
-    // Check both lowercase and exact to ensure we catch the approval record
     const q = query(
       collection(firestore, 'wholesalerRequests'), 
       where('email', 'in', [cleanEmail, emailToCheck.trim()]),
@@ -53,15 +54,44 @@ export function PartnerLoginForm() {
     return null;
   };
 
+  const handleVerifyCurrentSession = async () => {
+    if (!firestore || !currentUser || !currentUser.email) return;
+    setIsLoading(true);
+    try {
+      const approvedRequest = await getApprovedRequest(currentUser.email);
+      if (!approvedRequest) {
+        toast({
+          variant: 'destructive',
+          title: 'Approval Not Found',
+          description: 'Your application is not approved yet. Please check your email or apply now.',
+        });
+        return;
+      }
+
+      const userRef = doc(firestore, 'users', currentUser.uid);
+      await setDoc(userRef, { 
+        role: 'wholesaler',
+        businessName: approvedRequest.name,
+        email: currentUser.email,
+        updatedAt: new Date()
+      }, { merge: true });
+
+      await refetchUserProfile();
+      toast({ title: 'Partner Status Verified!', description: 'Redirecting to your dashboard...' });
+      router.push(redirectUrl);
+    } catch (e: any) {
+      toast({ variant: 'destructive', title: 'Verification Error', description: e.message });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleAuthAction = async (action: 'login' | 'signup') => {
     if (!auth || !firestore) return;
     setIsLoading(true);
 
     try {
-      // Step 1: Dynamic import Auth functions to prevent SSR prototype errors
       const { signInWithEmailAndPassword, createUserWithEmailAndPassword } = await import('firebase/auth');
-
-      // Step 2: Verify the email is actually approved by Admin
       const approvedRequest = await getApprovedRequest(email);
 
       if (!approvedRequest) {
@@ -84,7 +114,6 @@ export function PartnerLoginForm() {
           finalUser = userCredential.user;
         }
       } catch (authErr: any) {
-        // Handle common collisions gracefully
         if (authErr.code === 'auth/email-already-in-use') {
           toast({
             variant: 'destructive',
@@ -102,44 +131,76 @@ export function PartnerLoginForm() {
         throw authErr;
       }
 
-      // Step 3: Sync role and boutique profile data
       const userRef = doc(firestore, 'users', finalUser.uid);
-      const userSnap = await getDoc(userRef);
-      const currentData = userSnap.exists() ? userSnap.data() : {};
-      const currentRole = currentData.role;
-
-      // Force upgrade to wholesaler if they are approved and not an admin
-      if (currentRole !== 'admin') {
-        await setDoc(userRef, { 
-          role: 'wholesaler',
-          businessName: approvedRequest.name,
-          email: finalUser.email,
-          updatedAt: new Date()
-        }, { merge: true });
-      }
+      await setDoc(userRef, { 
+        role: 'wholesaler',
+        businessName: approvedRequest.name,
+        email: finalUser.email,
+        updatedAt: new Date()
+      }, { merge: true });
       
       await refetchUserProfile();
-
-      toast({
-        title: 'Authentication Successful!',
-        description: 'Accessing your partner dashboard...',
-      });
-
+      toast({ title: 'Authentication Successful!', description: 'Accessing your partner dashboard...' });
       router.push(redirectUrl);
     } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Authentication Error',
-        description: error.message || 'Please check your credentials.',
-      });
+      toast({ variant: 'destructive', title: 'Authentication Error', description: error.message });
     } finally {
       setIsLoading(false);
     }
   };
 
+  // If user is already logged in (e.g. as a customer)
+  if (currentUser && !currentUser.isAnonymous) {
+    return (
+      <div className="w-full max-w-md mx-auto space-y-6">
+        <Card className="border-none shadow-2xl rounded-[2.5rem] overflow-hidden bg-white/80 backdrop-blur-sm p-2">
+          <CardHeader className="text-center pt-10 pb-6">
+            <div className="mx-auto bg-green-100 p-5 rounded-full w-fit mb-6">
+              <UserCheck className="h-10 w-10 text-green-600" />
+            </div>
+            <CardTitle className="text-3xl font-headline text-primary">Welcome Back</CardTitle>
+            <CardDescription className="text-muted-foreground font-medium pt-2">
+              You are signed in as <span className="text-primary font-bold">{currentUser.email}</span>
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="px-8 pb-10 space-y-4">
+            {(isWholesaler || isAdmin) ? (
+              <Button asChild className="w-full h-16 rounded-2xl text-xl font-headline bg-primary hover:bg-primary/90 shadow-lg">
+                <Link href="/partner/dashboard">Enter Dashboard <ArrowRight className="ml-2 h-5 w-5" /></Link>
+              </Button>
+            ) : (
+              <div className="space-y-4">
+                <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 text-xs text-blue-700 leading-relaxed mb-4">
+                  Existing account detected. If your partnership application was approved for this email, click below to activate your boutique.
+                </div>
+                <Button 
+                  onClick={handleVerifyCurrentSession} 
+                  disabled={isLoading}
+                  className="w-full h-16 rounded-2xl text-xl font-headline bg-primary hover:bg-primary/90 shadow-lg"
+                >
+                  {isLoading ? <Loader2 className="animate-spin h-6 w-6" /> : 'Verify & Access Dashboard'}
+                </Button>
+                <div className="text-center pt-2">
+                  <Link href="/become-a-partner" className="text-xs text-muted-foreground hover:text-primary transition-colors underline underline-offset-4">
+                    Not approved yet? Apply for partnership
+                  </Link>
+                </div>
+              </div>
+            )}
+          </CardContent>
+          <CardFooter className="bg-muted/30 p-4 flex justify-center">
+            <Button variant="ghost" size="sm" onClick={() => auth?.signOut()} className="text-destructive hover:bg-destructive/5 font-bold uppercase tracking-widest text-[10px]">
+              <LogOut className="h-3 w-3 mr-2" /> Sign Out from {currentUser.email}
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full max-w-md mx-auto space-y-8">
-      <Tabs defaultValue="signup" className="w-full">
+      <Tabs defaultValue="login" className="w-full">
         <TabsList className="grid w-full grid-cols-2 bg-transparent h-auto p-0 mb-8 gap-4">
           <TabsTrigger 
             value="login" 
