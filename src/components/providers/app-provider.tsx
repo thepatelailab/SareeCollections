@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, {
@@ -15,7 +14,7 @@ import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { saveProductsToCache, getCachedProducts } from '@/lib/db-persistence';
 import { useToast } from '@/hooks/use-toast';
 
-const ADMIN_EMAIL = 'bp.brpl@gmail.com';
+const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'bp.brpl@gmail.com';
 const PAGE_SIZE = 12;
 
 export interface SareeVariety {
@@ -126,10 +125,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const docSnap = await getDoc(userDocRef);
       if (docSnap.exists()) {
         const profile = docSnap.data() as UserProfile;
-        setIsAdmin(profile.role === 'admin');
+        setIsAdmin(profile.role === 'admin' || user.email === ADMIN_EMAIL);
         setIsWholesaler(profile.role === 'wholesaler');
       } else {
-        setIsAdmin(false);
+        setIsAdmin(user.email === ADMIN_EMAIL);
         setIsWholesaler(false);
       }
     } catch (e) {

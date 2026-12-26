@@ -20,7 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Settings, LayoutDashboard, User as UserIcon } from 'lucide-react';
 import { useAppContext } from '@/components/providers/app-provider';
 
-const ADMIN_EMAIL = 'bp.brpl@gmail.com';
+const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'bp.brpl@gmail.com';
 
 export function LoginForm() {
   const auth = useAuth();
@@ -80,7 +80,7 @@ export function LoginForm() {
       
       if (!docSnap.exists() || !docSnap.data()?.role) {
         const role = user.email === ADMIN_EMAIL ? 'admin' : 'customer';
-        await setDoc(userRef, { role }, { merge: true });
+        await setDoc(userRef, { role, email: user.email }, { merge: true });
       }
       await refetchUserProfile();
     } catch (e) {}
