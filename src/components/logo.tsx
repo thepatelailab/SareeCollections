@@ -9,7 +9,7 @@ export function Logo() {
     >
       <Image 
         src="/SareeDukan.png?v=1.1" 
-        alt="SareeDukan.Com Logo" 
+        alt="My Crochet Hub Logo" 
         width={400} 
         height={133} 
         className="h-10 sm:h-14 md:h-18 lg:h-20 w-auto object-contain"

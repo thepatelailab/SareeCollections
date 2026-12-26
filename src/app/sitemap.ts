@@ -1,15 +1,10 @@
 import { MetadataRoute } from 'next'
 
 /**
- * Sitemap generator for SareeDukan.Com.
- * 
- * To ensure build stability within the 'Client-Side Only Firebase' architecture, 
- * this sitemap focuses on indexing the primary hubs and directory pages.
- * Google will discover individual products and partners by crawling these hubs 
- * and following the internal link structure.
+ * Sitemap generator for MyCrochetHub.in.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://sareedukan.com'
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.mycrochethub.in'
 
   const staticPages: MetadataRoute.Sitemap = [
     {

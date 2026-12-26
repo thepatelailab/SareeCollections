@@ -60,7 +60,7 @@ export default function Home() {
             <div className="w-full relative">
               <Image 
                 src={currentHeroImage} 
-                alt="Promotion Banner" 
+                alt="My Crochet Hub Artisanal Banner" 
                 width={1920}
                 height={800}
                 className="w-full h-auto block object-cover md:object-contain"
@@ -79,6 +79,10 @@ export default function Home() {
           className="flex flex-col gap-2 mb-4 border-b pb-2"
         >
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
+            <div className="w-full relative text-center md:text-left mb-4 md:mb-0">
+               <h2 className="font-headline text-3xl text-primary">Discover the Hub</h2>
+               <p className="text-xs text-muted-foreground uppercase tracking-widest font-black opacity-40">Handcrafted artisan masterpieces</p>
+            </div>
             <div className="w-full relative">
               <div className="flex items-center justify-end">
                 <div className="flex items-center gap-2">
@@ -118,11 +122,11 @@ export default function Home() {
                 <TabsTrigger value="all" className="rounded-xl px-6 py-2.5 text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
                   <LayoutGrid className="h-3.5 w-3.5" /> All Crafts
                 </TabsTrigger>
-                <TabsTrigger value="saree" className="rounded-xl px-6 py-2.5 text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
-                  <Shirt className="h-3.5 w-3.5" /> Sarees
-                </TabsTrigger>
                 <TabsTrigger value="crochet" className="rounded-xl px-6 py-2.5 text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
                   <Flower2 className="h-3.5 w-3.5" /> Crochet Hub
+                </TabsTrigger>
+                <TabsTrigger value="saree" className="rounded-xl px-6 py-2.5 text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                  <Shirt className="h-3.5 w-3.5" /> Sarees
                 </TabsTrigger>
                 <TabsTrigger value="lehenga" className="rounded-xl px-6 py-2.5 text-[10px] font-black uppercase tracking-widest">
                   Lehenga
@@ -150,12 +154,12 @@ export default function Home() {
 
               <Select value={selectedPartner} onValueChange={setSelectedPartner}>
                 <SelectTrigger className="w-full md:w-[200px] h-11 rounded-2xl bg-white border-none shadow-sm text-xs font-bold">
-                  <SelectValue placeholder="Wholesaler" />
+                  <SelectValue placeholder="Artisan Boutique" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Partners</SelectItem>
                   {partners.map(p => (
-                    <SelectItem key={p} value={p}>Partner {p.slice(-4)}</SelectItem>
+                    <SelectItem key={p} value={p}>Boutique {p.slice(-4)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -187,7 +191,7 @@ export default function Home() {
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="text-center py-20 bg-muted/20 rounded-[3rem] border-2 border-dashed">
-            <p className="text-muted-foreground font-headline text-xl">No products found in this category.</p>
+            <p className="text-muted-foreground font-headline text-xl">No artisan pieces found in this category.</p>
           </div>
         ) : (
           <div className="space-y-12">

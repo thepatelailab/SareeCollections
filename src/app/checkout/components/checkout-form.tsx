@@ -144,7 +144,7 @@ export function CheckoutForm() {
         key: activeKey,
         amount: order.amount,
         currency: order.currency,
-        name: "SareeDukan.Com",
+        name: "My Crochet Hub",
         order_id: order.id,
         handler: async function () {
           if (firestore) {
@@ -177,7 +177,7 @@ export function CheckoutForm() {
              });
           }
 
-          toast({ title: 'Success!', description: 'Order confirmed.' });
+          toast({ title: 'Success!', description: 'Acquisition confirmed.' });
           clearCart();
           router.push(`/order-success?orderId=${order.id}`);
         },

@@ -83,12 +83,12 @@ export default function MyOrdersPage() {
           <div class="invoice-box">
             <div class="header">
               <div>
-                <div class="logo">SareeDukan.Com</div>
-                <p style="font-size: 12px; color: #666; margin-top: 5px;">Authentic Heritage Marketplace</p>
+                <div class="logo">MyCrochetHub.In</div>
+                <p style="font-size: 12px; color: #666; margin-top: 5px;">Artisan Handcrafted Marketplace</p>
                 ${gstNumber ? `<div class="gst-tag">GSTIN: ${gstNumber.toUpperCase()}</div>` : ''}
               </div>
               <div style="text-align: right;">
-                <div class="title">Purchase Invoice</div>
+                <div class="title">Acquisition Invoice</div>
                 <p style="font-size: 12px;">Ref: <strong>#${order.id.slice(-8).toUpperCase()}</strong></p>
                 <p style="font-size: 12px;">Date: ${format(new Date(), 'MMMM do, yyyy')}</p>
               </div>
@@ -105,10 +105,10 @@ export default function MyOrdersPage() {
                 </div>
               </div>
               <div style="width: 45%; text-align: right;">
-                <div class="section-title">Order Status</div>
+                <div class="section-title">Acquisition Status</div>
                 <div style="font-size: 14px;">
                   Status: <strong style="color: #22c55e; text-transform: uppercase;">${order.status}</strong><br>
-                  Transaction: Confirmed via Razorpay
+                  Transaction: Confirmed via Secure Payment
                 </div>
               </div>
             </div>
@@ -116,7 +116,7 @@ export default function MyOrdersPage() {
             <table>
               <thead>
                 <tr>
-                  <th>Heritage Piece</th>
+                  <th>Handcrafted Piece</th>
                   <th style="text-align: center;">Qty</th>
                   <th style="text-align: right;">Unit Price</th>
                   <th style="text-align: right;">Subtotal</th>
@@ -133,8 +133,8 @@ export default function MyOrdersPage() {
             </div>
 
             <div class="footer">
-              <p>Thank you for acquiring a masterpiece from our curated heritage collections.</p>
-              <p>&copy; ${new Date().getFullYear()} SareeDukan.Com</p>
+              <p>Thank you for supporting artisan craftsmen through My Crochet Hub.</p>
+              <p>&copy; ${new Date().getFullYear()} MyCrochetHub.In</p>
             </div>
           </div>
           <script>
@@ -167,9 +167,9 @@ export default function MyOrdersPage() {
         <div className="bg-muted/30 p-12 rounded-[3rem] border-2 border-dashed border-primary/10">
           <Package className="h-16 w-16 text-muted-foreground/30 mx-auto mb-4" />
           <h2 className="text-3xl font-headline text-primary mb-2">No Acquisitions Yet</h2>
-          <p className="text-muted-foreground mb-8">Your heritage collection is waiting for its first masterpiece.</p>
+          <p className="text-muted-foreground mb-8">Your artisan collection is waiting for its first masterpiece.</p>
           <Button asChild size="lg" className="rounded-2xl px-10 h-14 bg-primary text-white shadow-xl">
-            <Link href="/">Browse Collection</Link>
+            <Link href="/">Explore Hub</Link>
           </Button>
         </div>
       </div>
@@ -207,7 +207,7 @@ export default function MyOrdersPage() {
             <LayoutGrid className="h-3.5 w-3.5" /> Acquisition History
           </div>
           <h1 className="text-4xl md:text-6xl font-headline text-primary lowercase leading-tight">my orders</h1>
-          <p className="text-muted-foreground font-medium italic mt-2">Tracking your heritage pieces across the globe.</p>
+          <p className="text-muted-foreground font-medium italic mt-2">Tracking your handcrafted pieces from our hub.</p>
         </div>
       </div>
 
@@ -374,7 +374,7 @@ export default function MyOrdersPage() {
                       <div className="p-8 bg-muted/20 rounded-3xl text-center flex flex-col items-center justify-center h-full min-h-[140px] border border-dashed border-primary/5">
                         <Clock className="h-8 w-8 text-primary/20 mb-3" />
                         <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 leading-relaxed max-w-[200px]">
-                          Our artisans are authenticating your piece. Tracking ID will appear shortly.
+                          Our artisans are preparing your piece. Tracking ID will appear shortly.
                         </p>
                       </div>
                     )}

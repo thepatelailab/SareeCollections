@@ -6,18 +6,18 @@ export default function AboutUsPage() {
       <div className="container mx-auto px-4 py-16">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-4xl md:text-5xl font-headline text-primary text-center mb-8">
-            About SareeDukan.Com
+            About My Crochet Hub
           </h1>
           <p className="text-lg text-center text-muted-foreground mb-12">
-            Weaving stories of tradition and elegance, one saree at a time. Our mission is to bring you the finest collection of sarees that blend timeless craftsmanship with contemporary style.
+            Stitching stories of tradition and elegance, one knot at a time. Our mission is to bring you the finest collection of handcrafted crochet and heritage textiles that blend timeless craftsmanship with contemporary lifestyle.
           </p>
 
           <div className="relative aspect-video mb-12">
             <img 
-              src="https://picsum.photos/seed/team/1200/600" 
-              alt="Our team working"
+              src="https://picsum.photos/seed/crochet-team/1200/600" 
+              alt="Our artisan team working"
               className="object-cover w-full h-full rounded-lg shadow-lg"
-              data-ai-hint="team collaboration"
+              data-ai-hint="artisan working"
             />
           </div>
 
@@ -25,23 +25,23 @@ export default function AboutUsPage() {
             <div>
               <h2 className="text-3xl font-headline text-primary mb-4">Our Story</h2>
               <p className="text-muted-foreground leading-relaxed">
-                Founded in 2024, SareeDukan.Com started with a simple idea: to make the rich heritage of Indian textiles accessible to everyone. We traveled across the country, from the silk weavers of Kanchipuram to the block printers of Jaipur, to curate a collection that celebrates the artistry and diversity of the saree.
+                Founded in 2024, My Crochet Hub started with a simple vision: to elevate the humble craft of crochet into a luxury lifestyle brand. We collaborate with master artisans from rural weaving clusters and urban studios to curate a collection that celebrates the intricate beauty of the hook and yarn.
                 <br/><br/>
-                We believe that every saree has a story, and we are dedicated to preserving these stories while empowering the artisans who create them.
+                We believe that every handcrafted piece carries the soul of its maker, and we are dedicated to preserving these artisan skills while empowering the community that sustains them.
               </p>
             </div>
              <div>
               <img 
-                src="https://picsum.photos/seed/weaving/600/400" 
-                alt="Traditional weaving"
+                src="https://picsum.photos/seed/crochet-weaving/600/400" 
+                alt="Traditional crochet art"
                 className="object-cover w-full h-full rounded-lg shadow-lg"
-                data-ai-hint="traditional weaving"
+                data-ai-hint="crochet craft"
               />
             </div>
           </div>
           
           <div className="text-center">
-            <h2 className="text-3xl font-headline text-primary mb-8">Meet the Team</h2>
+            <h2 className="text-3xl font-headline text-primary mb-8">Meet the Curators</h2>
             <div className="flex flex-wrap justify-center gap-8">
               <div className="flex flex-col items-center">
                 <Avatar className="w-24 h-24 mb-4">

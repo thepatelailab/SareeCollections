@@ -1,4 +1,3 @@
-
 import type { Metadata } from 'next';
 import './globals.css';
 import { AppProvider } from '@/components/providers/app-provider';
@@ -11,8 +10,17 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import Script from 'next/script';
 
 export const metadata: Metadata = {
-  title: 'My Crochet Hub',
-  description: 'An online exclusive Saree store.',
+  title: 'My Crochet Hub | Artisan Handcrafted Crochet & Textiles',
+  description: 'Discover exquisite handcrafted crochet masterpieces, from luxury home decor to bespoke fashion accessories. Empowering artisans through the My Crochet Hub digital ecosystem.',
+  keywords: ['crochet hub', 'handcrafted crochet', 'artisan knitting', 'handmade home decor', 'crochet fashion india', 'knitted accessories'],
+  openGraph: {
+    title: 'My Crochet Hub | Artisan Handcrafted Crochet',
+    description: 'Boutique collection of heritage crochet and handcrafted textiles.',
+    url: 'https://www.mycrochethub.in/',
+    siteName: 'My Crochet Hub',
+    locale: 'en_IN',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({
