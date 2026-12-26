@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -8,11 +9,12 @@ import { PartnerInventory } from './components/partner-inventory';
 import { PartnerOrders } from './components/partner-orders';
 import { RestockRequests } from './components/restock-requests';
 import { WholesalerAddSareeDialog } from './components/add-saree-dialog';
-import { LayoutDashboard, Store, LogOut, Copy, CheckCircle2, Settings, Loader2, Package, Bell } from 'lucide-react';
+import { LayoutDashboard, Store, LogOut, Copy, CheckCircle2, Settings, Loader2, Package, Bell, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { signOut } from 'firebase/auth';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
@@ -28,12 +30,13 @@ export default function PartnerDashboardPage() {
   const { user, isUserLoading } = useUser();
   const { firestore, auth } = useFirebase();
   const storage = useStorage();
-  const { isWholesaler, isAdmin, refetchUserProfile } = useAppContext();
+  const { isWholesaler, isAdmin, refetchUserProfile, userProfile } = useAppContext();
   const router = useRouter();
   const { toast } = useToast();
   
   const [copied, setCopied] = useState(false);
   const [businessName, setBusinessName] = useState('');
+  const [defaultLifestylePrompt, setDefaultLifestylePrompt] = useState('');
   const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
   const [bannerPreview, setBannerPreview] = useState<string | null>(null);
   const [bannerFile, setBannerFile] = useState<File | null>(null);
@@ -45,19 +48,12 @@ export default function PartnerDashboardPage() {
   }, [user, isUserLoading, isWholesaler, isAdmin, router]);
 
   useEffect(() => {
-    async function loadProfile() {
-      if (!firestore || !user?.uid) return;
-      try {
-        const snap = await getDoc(doc(firestore, 'users', user.uid));
-        if (snap.exists()) {
-          const data = snap.data() as UserProfile;
-          setBusinessName(data.businessName || (isAdmin ? 'Admin Boutique' : ''));
-          setBannerPreview(data.bannerUrl || null);
-        }
-      } catch (err) {}
+    if (userProfile) {
+      setBusinessName(userProfile.businessName || (isAdmin ? 'Admin Boutique' : ''));
+      setBannerPreview(userProfile.bannerUrl || null);
+      setDefaultLifestylePrompt(userProfile.defaultLifestylePrompt || 'on a minimalist marble surface with soft natural sunlight and deep shadows');
     }
-    loadProfile();
-  }, [firestore, user?.uid, isAdmin]);
+  }, [userProfile, isAdmin]);
 
   const handleLogout = () => {
     if (auth) {
@@ -91,6 +87,7 @@ export default function PartnerDashboardPage() {
       await setDoc(doc(firestore, 'users', user.uid), {
         businessName: businessName.trim(),
         bannerUrl,
+        defaultLifestylePrompt: defaultLifestylePrompt.trim(),
         role: isAdmin ? 'admin' : 'wholesaler',
         updatedAt: serverTimestamp()
       }, { merge: true });
@@ -131,9 +128,9 @@ export default function PartnerDashboardPage() {
         </div>
         
         <div className="flex gap-2">
-           <Button onClick={copyBoutiqueLink} variant={copied ? "default" : "secondary"} className="rounded-xl h-12">
-             {copied ? <CheckCircle2 className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />} Copy URL
-           </Button>
+           <button onClick={copyBoutiqueLink} className={`flex items-center gap-2 px-6 h-12 rounded-xl transition-all font-bold text-sm ${copied ? "bg-primary text-white" : "bg-secondary text-secondary-foreground hover:bg-secondary/80"}`}>
+             {copied ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? 'Copied' : 'Copy URL'}
+           </button>
            <WholesalerAddSareeDialog />
            <Button variant="outline" size="icon" onClick={handleLogout} className="rounded-full h-12 w-12 text-destructive">
              <LogOut className="h-5 w-5" />
@@ -174,6 +171,7 @@ export default function PartnerDashboardPage() {
             <Card className="rounded-[2.5rem] shadow-xl border-primary/5 overflow-hidden">
               <CardHeader className="p-8 bg-primary text-primary-foreground">
                 <CardTitle className="font-headline text-2xl">Boutique Identity</CardTitle>
+                <CardDescription className="text-primary-foreground/70">Manage your public brand information.</CardDescription>
               </CardHeader>
               <CardContent className="p-8 space-y-6">
                 <div className="space-y-2">
@@ -191,10 +189,37 @@ export default function PartnerDashboardPage() {
                     {bannerPreview && <Image src={bannerPreview} alt="Banner" fill className="object-cover" />}
                     <Input type="file" accept="image/*" onChange={handleBannerChange} className="absolute inset-0 opacity-0 cursor-pointer" />
                   </div>
-                  <Button onClick={handleUpdateBoutique} disabled={isUpdatingProfile} className="w-full h-14 rounded-2xl">
-                    {isUpdatingProfile ? <Loader2 className="animate-spin h-5 w-5" /> : 'Save Boutique Changes'}
-                  </Button>
                 </div>
+                <Button onClick={handleUpdateBoutique} disabled={isUpdatingProfile} className="w-full h-14 rounded-2xl shadow-lg">
+                  {isUpdatingProfile ? <Loader2 className="animate-spin h-5 w-5" /> : 'Save Identity Changes'}
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-[2.5rem] shadow-xl border-primary/5 overflow-hidden">
+              <CardHeader className="p-8 bg-accent text-accent-foreground">
+                <CardTitle className="font-headline text-2xl flex items-center gap-2">
+                   <Sparkles className="h-6 w-6" /> AI Automation
+                </CardTitle>
+                <CardDescription className="text-accent-foreground/70">Set default values for AI generation tasks.</CardDescription>
+              </CardHeader>
+              <CardContent className="p-8 space-y-6">
+                <div className="space-y-3">
+                  <Label htmlFor="default-lifestyle" className="text-sm font-bold text-primary">Default Lifestyle Background</Label>
+                  <Textarea 
+                    id="default-lifestyle" 
+                    value={defaultLifestylePrompt}
+                    onChange={(e) => setDefaultLifestylePrompt(e.target.value)}
+                    className="min-h-[120px] rounded-xl border-primary/10 leading-relaxed text-sm"
+                    placeholder="e.g. on a minimalist marble surface with soft natural sunlight and deep shadows"
+                  />
+                  <p className="text-[10px] text-muted-foreground italic">
+                    This prompt will be pre-filled whenever you upload a new Crochet item.
+                  </p>
+                </div>
+                <Button onClick={handleUpdateBoutique} disabled={isUpdatingProfile} className="w-full h-14 rounded-2xl bg-primary text-white shadow-lg">
+                   {isUpdatingProfile ? <Loader2 className="animate-spin h-5 w-5" /> : 'Update Automation Rules'}
+                </Button>
               </CardContent>
             </Card>
           </div>

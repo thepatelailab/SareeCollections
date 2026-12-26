@@ -1,5 +1,6 @@
+
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import {
   Dialog,
@@ -21,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Loader2, PlusCircle, Sparkles, Wand2, Package, Camera, Shirt, Info, Layers } from 'lucide-react';
+import { Loader2, PlusCircle, Sparkles, Wand2, Package, Camera, Shirt, Info } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAppContext } from '@/components/providers/app-provider';
 import { generateSareeAvatar } from '@/ai/flows/generate-saree-avatar';
@@ -30,6 +31,8 @@ import { generateCrochetLifestyle } from '@/ai/flows/generate-crochet-lifestyle'
 import { ProductCategory } from '@/lib/types';
 
 export function WholesalerAddSareeDialog() {
+  const { addProduct, sareeVarieties, userProfile } = useAppContext();
+  
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<ProductCategory>('saree');
   const [name, setName] = useState('');
@@ -38,7 +41,9 @@ export function WholesalerAddSareeDialog() {
   const [stock, setStock] = useState('10');
   const [description, setDescription] = useState('');
   const [variety, setVariety] = useState('');
-  const [backgroundDescription, setBackgroundDescription] = useState('on a minimalist marble surface with soft natural sunlight and deep shadows');
+  
+  const defaultPrompt = userProfile?.defaultLifestylePrompt || 'on a minimalist marble surface with soft natural sunlight and deep shadows';
+  const [backgroundDescription, setBackgroundDescription] = useState(defaultPrompt);
 
   // Multi-input states
   const [sareeImageFile, setSareeImageFile] = useState<File | null>(null);
@@ -54,7 +59,13 @@ export function WholesalerAddSareeDialog() {
   const [isUploading, setIsUploading] = useState(false);
 
   const { toast } = useToast();
-  const { addProduct, sareeVarieties } = useAppContext();
+
+  // Reset background description to default when category changes or setting updates
+  useEffect(() => {
+    if (category === 'crochet') {
+      setBackgroundDescription(userProfile?.defaultLifestylePrompt || defaultPrompt);
+    }
+  }, [category, userProfile?.defaultLifestylePrompt, open]);
 
   const handleSareeFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -165,6 +176,7 @@ export function WholesalerAddSareeDialog() {
     setDetailsImageDataUrl(null);
     setAiGeneratedImageDataUrl(null);
     setRefinementPrompt('');
+    setBackgroundDescription(userProfile?.defaultLifestylePrompt || defaultPrompt);
   }
 
   return (
@@ -254,6 +266,7 @@ export function WholesalerAddSareeDialog() {
                     placeholder="Describe the luxury setting for the product photo..."
                     className="bg-white border-none min-h-[60px] rounded-xl text-xs"
                   />
+                  <p className="text-[9px] text-muted-foreground italic px-1">Tip: This is pre-filled from your dashboard settings.</p>
                 </div>
               )}
 
@@ -364,4 +377,3 @@ export function WholesalerAddSareeDialog() {
     </Dialog>
   );
 }
-

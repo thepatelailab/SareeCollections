@@ -31,6 +31,7 @@ export interface UserProfile {
   email?: string;
   businessName?: string;
   bannerUrl?: string;
+  defaultLifestylePrompt?: string;
 }
 
 export interface ShippingDetails {

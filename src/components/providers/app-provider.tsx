@@ -29,6 +29,7 @@ interface AppContextType {
   isAdmin: boolean;
   isWholesaler: boolean;
   isRoleLoaded: boolean;
+  userProfile: UserProfile | null;
   products: Product[];
   sareeVarieties: SareeVariety[];
   addProduct: (product: Omit<Product, 'id' | 'sareeImg' | 'modelImg'> & { sareeImageFile: File, modelImageDataUrl: string }) => Promise<void>;
@@ -94,6 +95,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isWholesaler, setIsWholesaler] = useState(false);
   const [isRoleLoaded, setIsRoleLoaded] = useState(false);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
 
   const [products, setProducts] = useState<Product[]>([]);
   const [lastDoc, setLastDoc] = useState<any>(null);
@@ -109,6 +111,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!firestore || !user?.uid) {
       setIsAdmin(false);
       setIsWholesaler(false);
+      setUserProfile(null);
       setIsRoleLoaded(!isUserLoading);
       return;
     }
@@ -116,24 +119,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const normalizedAdminEmail = ADMIN_EMAIL?.toLowerCase().trim();
     const userEmail = user.email?.toLowerCase().trim();
 
-    if (normalizedAdminEmail && userEmail === normalizedAdminEmail) {
-      setIsAdmin(true);
-      setIsWholesaler(false);
-      setIsRoleLoaded(true);
-      return;
-    }
-
     try {
       const { doc, getDoc } = await import('firebase/firestore');
       const userDocRef = doc(firestore, 'users', user.uid);
       const docSnap = await getDoc(userDocRef);
+      
       if (docSnap.exists()) {
         const profile = docSnap.data() as UserProfile;
-        setIsAdmin(profile.role === 'admin');
+        setUserProfile(profile);
+        setIsAdmin(profile.role === 'admin' || (normalizedAdminEmail && userEmail === normalizedAdminEmail));
         setIsWholesaler(profile.role === 'wholesaler');
       } else {
-        setIsAdmin(false);
+        setIsAdmin(normalizedAdminEmail && userEmail === normalizedAdminEmail);
         setIsWholesaler(false);
+        setUserProfile(null);
       }
     } catch (e) {
       console.warn("Profile fetch deferred.");
@@ -438,6 +437,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       isAdmin,
       isWholesaler,
       isRoleLoaded,
+      userProfile,
       products,
       sareeVarieties,
       addProduct,
@@ -454,7 +454,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       incrementProductMetric,
       submitRestockRequest,
     }),
-    [isAdmin, isWholesaler, isRoleLoaded, products, sareeVarieties, isUserLoading, isLoadingProducts, isFetchingMore, hasMore, lastDoc, heroImageUrl, isHeroImageLoading, fetchUserProfile, submitRestockRequest]
+    [isAdmin, isWholesaler, isRoleLoaded, userProfile, products, sareeVarieties, isUserLoading, isLoadingProducts, isFetchingMore, hasMore, lastDoc, heroImageUrl, isHeroImageLoading, fetchUserProfile, submitRestockRequest]
   );
 
   return (
