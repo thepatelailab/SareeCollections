@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -81,6 +80,23 @@ export function PartnerLoginForm() {
       router.push(redirectUrl);
     } catch (e: any) {
       toast({ variant: 'destructive', title: 'Verification Error', description: e.message });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResetPassword = async () => {
+    if (!auth || !email) {
+      toast({ variant: 'destructive', title: 'Email Required', description: 'Please enter your email address to reset your password.' });
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const { sendPasswordResetEmail } = await import('firebase/auth');
+      await sendPasswordResetEmail(auth, email);
+      toast({ title: 'Reset Email Sent', description: 'Check your inbox for password reset instructions.' });
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Error', description: error.message });
     } finally {
       setIsLoading(false);
     }
@@ -239,7 +255,10 @@ export function PartnerLoginForm() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-primary font-bold ml-1">Password</Label>
+                  <div className="flex items-center justify-between">
+                    <Label className="text-primary font-bold ml-1">Password</Label>
+                    <Button variant="link" onClick={handleResetPassword} className="px-0 font-bold text-[10px] uppercase tracking-widest text-primary h-auto py-0">Forgot password?</Button>
+                  </div>
                   <Input 
                     type="password" 
                     className="bg-[#EBF1FF] border-none h-14 rounded-xl px-4 text-primary focus-visible:ring-primary/20" 

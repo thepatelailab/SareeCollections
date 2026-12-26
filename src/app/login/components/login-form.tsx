@@ -86,6 +86,23 @@ export function LoginForm() {
     } catch (e) {}
   };
 
+  const handleResetPassword = async () => {
+    if (!auth || !email) {
+      toast({ variant: 'destructive', title: 'Email Required', description: 'Please enter your email address to reset your password.' });
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const { sendPasswordResetEmail } = await import('firebase/auth');
+      await sendPasswordResetEmail(auth, email);
+      toast({ title: 'Reset Email Sent', description: 'Check your inbox for password reset instructions.' });
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Error', description: error.message });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleAuthAction = async (action: 'login' | 'signup') => {
     if (!auth || !firestore) return;
     setIsLoading(true);
@@ -132,7 +149,10 @@ export function LoginForm() {
               <Input id="login-email" type="email" value={email} onChange={e => setEmail(e.target.value)} className="rounded-xl h-12" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="login-password">Password</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="login-password">Password</Label>
+                <Button variant="link" onClick={handleResetPassword} className="px-0 font-bold text-[10px] uppercase tracking-widest text-primary h-auto py-0">Forgot password?</Button>
+              </div>
               <Input id="login-password" type="password" value={password} onChange={e => setPassword(e.target.value)} className="rounded-xl h-12" />
             </div>
           </CardContent>
