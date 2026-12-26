@@ -15,8 +15,8 @@ export default function CrochetHubPage() {
 
   return (
     <div className="min-h-screen bg-[#FDFCF0]">
-      <title>Crochet Hub | Handcrafted Artisan Decor & Accessories</title>
-      <meta name="description" content="Explore our curated collection of handcrafted crochet masterpieces. From home decor to fashion accessories, discover heritage stitching reimagined for modern life." />
+      <title>Buy Crochet Products Online India | Handmade Crochet Gifts - My Crochet Hub</title>
+      <meta name="description" content="Shop the finest crochet shop online in India. Discover custom handmade gifts, crochet baby gifts, and Indian crochet designs for your modern lifestyle." />
       
       {/* Decorative Header */}
       <section className="relative py-16 md:py-24 overflow-hidden bg-primary text-primary-foreground">
@@ -28,13 +28,13 @@ export default function CrochetHubPage() {
         <div className="container mx-auto px-4 text-center relative z-10">
           <div className="inline-flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full backdrop-blur-md border border-white/20 mb-6">
             <Sparkles className="h-4 w-4 text-accent" />
-            <span className="text-[10px] font-black uppercase tracking-[0.2em]">Exclusively Handcrafted</span>
+            <span className="text-[10px] font-black uppercase tracking-[0.2em]">Exclusively Handcrafted in India</span>
           </div>
           <h1 className="text-4xl md:text-7xl font-headline lowercase leading-tight mb-6">
             crochet hub
           </h1>
           <p className="text-lg md:text-xl text-primary-foreground/70 max-w-2xl mx-auto italic font-body">
-            Where traditional stitching meets contemporary lifestyle. Discover heirloom-quality crochet art, from delicate home decor to bespoke fashion accessories.
+            Authentic Indian crochet designs reimagined for modern life. From custom handmade gifts to heirloom accessories, explore the best of Indian craftsmanship.
           </p>
         </div>
       </section>
@@ -46,7 +46,7 @@ export default function CrochetHubPage() {
             <div className="bg-accent/20 p-3 rounded-2xl"><Heart className="h-6 w-6 text-primary" /></div>
             <div>
               <p className="font-bold text-sm">Artisan First</p>
-              <p className="text-xs text-muted-foreground">Every stitch is handcrafted by our master partners.</p>
+              <p className="text-xs text-muted-foreground">Every stitch is handcrafted by our master partners across India.</p>
             </div>
           </div>
           <div className="bg-white p-6 rounded-3xl shadow-xl border border-primary/5 flex items-center gap-4">
@@ -60,7 +60,7 @@ export default function CrochetHubPage() {
             <div className="bg-accent/20 p-3 rounded-2xl"><Flower2 className="h-6 w-6 text-primary" /></div>
             <div>
               <p className="font-bold text-sm">Heritage Modern</p>
-              <p className="text-xs text-muted-foreground">Timeless techniques reimagined for your modern home.</p>
+              <p className="text-xs text-muted-foreground">Timeless Indian crochet designs reimagined for your modern home.</p>
             </div>
           </div>
         </div>
@@ -86,12 +86,18 @@ export default function CrochetHubPage() {
           <div className="text-center py-32 bg-white rounded-[3rem] border-2 border-dashed border-primary/10">
             <Flower2 className="h-16 w-16 text-muted-foreground/20 mx-auto mb-4" />
             <p className="text-muted-foreground font-headline text-xl">The hub is currently curating new crochet arrivals.</p>
-            <p className="text-sm text-muted-foreground mt-2">Check back shortly for handcrafted excellence.</p>
+            <p className="text-sm text-muted-foreground mt-2">Check back shortly for handcrafted excellence from India.</p>
           </div>
         ) : (
           <ProductGrid products={crochetProducts} />
         )}
       </div>
+      
+      {/* Hidden Keywords for SEO */}
+      <section className="sr-only">
+        <h2>Handmade crochet accessories India</h2>
+        <p>Explore our wide range of handmade crochet accessories in India, including baby gifts, fashion bags, and custom handmade gifts for women.</p>
+      </section>
     </div>
   );
 }

@@ -9,13 +9,13 @@ export default function AboutUsPage() {
             About My Crochet Hub
           </h1>
           <p className="text-lg text-center text-muted-foreground mb-12">
-            Stitching stories of tradition and elegance, one knot at a time. Our mission is to bring you the finest collection of handcrafted crochet and heritage textiles that blend timeless craftsmanship with contemporary lifestyle.
+            Stitching stories of tradition and elegance, one knot at a time. Our mission is to be the premier <strong>crochet shop online in India</strong>, offering the finest collection of handcrafted crochet products made in India.
           </p>
 
           <div className="relative aspect-video mb-12">
             <img 
               src="https://picsum.photos/seed/crochet-team/1200/600" 
-              alt="Our artisan team working"
+              alt="Our artisan team working on Indian crochet designs"
               className="object-cover w-full h-full rounded-lg shadow-lg"
               data-ai-hint="artisan working"
             />
@@ -27,13 +27,13 @@ export default function AboutUsPage() {
               <p className="text-muted-foreground leading-relaxed">
                 Founded in 2024, My Crochet Hub started with a simple vision: to elevate the humble craft of crochet into a luxury lifestyle brand. We collaborate with master artisans from rural weaving clusters and urban studios to curate a collection that celebrates the intricate beauty of the hook and yarn.
                 <br/><br/>
-                We believe that every handcrafted piece carries the soul of its maker, and we are dedicated to preserving these artisan skills while empowering the community that sustains them.
+                We specialize in <strong>custom handmade gifts in India</strong>, ensuring that every piece carries the soul of its maker. We are dedicated to preserving these artisan skills while empowering the community that sustains them.
               </p>
             </div>
              <div>
               <img 
                 src="https://picsum.photos/seed/crochet-weaving/600/400" 
-                alt="Traditional crochet art"
+                alt="Traditional Indian crochet designs in the making"
                 className="object-cover w-full h-full rounded-lg shadow-lg"
                 data-ai-hint="crochet craft"
               />
@@ -68,6 +68,13 @@ export default function AboutUsPage() {
                 <p className="text-muted-foreground text-sm">Curation Lead</p>
               </div>
             </div>
+          </div>
+
+          <div className="mt-20 p-10 bg-primary/5 rounded-[3rem] text-center">
+             <h3 className="text-2xl font-headline text-primary mb-4">Indian Handmade Excellence</h3>
+             <p className="text-muted-foreground max-w-2xl mx-auto italic">
+               Whether you are looking for <strong>crochet gifts for women in India</strong> or <strong>buy crochet bags online</strong>, My Crochet Hub is your destination for authentic, high-quality, and ethically made treasures.
+             </p>
           </div>
 
         </div>

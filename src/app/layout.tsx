@@ -11,11 +11,28 @@ import Script from 'next/script';
 
 export const metadata: Metadata = {
   title: 'My Crochet Hub | Artisan Handcrafted Crochet & Textiles',
-  description: 'Discover exquisite handcrafted crochet masterpieces, from luxury home decor to bespoke fashion accessories. Empowering artisans through the My Crochet Hub digital ecosystem.',
-  keywords: ['crochet hub', 'handcrafted crochet', 'artisan knitting', 'handmade home decor', 'crochet fashion india', 'knitted accessories'],
+  description: 'Discover exquisite handcrafted crochet masterpieces, from luxury home decor to bespoke fashion accessories. Shop handmade crochet gifts in India and support master artisans.',
+  keywords: [
+    'crochet hub', 
+    'handcrafted crochet', 
+    'artisan knitting', 
+    'handmade home decor', 
+    'crochet fashion india', 
+    'knitted accessories',
+    'Crochet products online India',
+    'Handmade crochet gifts India',
+    'Crochet shop online India',
+    'Indian crochet designs',
+    'Handmade crochet accessories India',
+    'Crochet gifts for women India',
+    'Crochet baby gifts India',
+    'Custom handmade gifts India',
+    'Buy crochet bags online India',
+    'Crochet products made in India'
+  ],
   openGraph: {
-    title: 'My Crochet Hub | Artisan Handcrafted Crochet',
-    description: 'Boutique collection of heritage crochet and handcrafted textiles.',
+    title: 'My Crochet Hub | Artisan Handcrafted Crochet India',
+    description: 'Boutique collection of heritage crochet and handcrafted textiles made in India.',
     url: 'https://www.mycrochethub.in/',
     siteName: 'My Crochet Hub',
     locale: 'en_IN',

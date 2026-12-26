@@ -80,8 +80,8 @@ export default function Home() {
         >
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
             <div className="w-full relative text-center md:text-left mb-4 md:mb-0">
-               <h2 className="font-headline text-3xl text-primary">Discover the Hub</h2>
-               <p className="text-xs text-muted-foreground uppercase tracking-widest font-black opacity-40">Handcrafted artisan masterpieces</p>
+               <h1 className="font-headline text-3xl text-primary">Discover the Hub</h1>
+               <p className="text-xs text-muted-foreground uppercase tracking-widest font-black opacity-40">Handcrafted Indian artisan masterpieces</p>
             </div>
             <div className="w-full relative">
               <div className="flex items-center justify-end">
@@ -217,6 +217,24 @@ export default function Home() {
             )}
           </div>
         )}
+
+        {/* SEO Keyword Cluster Footer Section */}
+        <section className="mt-16 pt-8 border-t border-primary/5">
+          <div className="text-center">
+             <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-6">Trending in Indian Crochet</h2>
+             <div className="flex flex-wrap justify-center gap-x-6 gap-y-3">
+               <span className="text-[11px] font-bold text-muted-foreground/60 italic hover:text-primary transition-colors cursor-default">#CrochetProductsOnlineIndia</span>
+               <span className="text-[11px] font-bold text-muted-foreground/60 italic hover:text-primary transition-colors cursor-default">#HandmadeCrochetGiftsIndia</span>
+               <span className="text-[11px] font-bold text-muted-foreground/60 italic hover:text-primary transition-colors cursor-default">#CrochetShopOnlineIndia</span>
+               <span className="text-[11px] font-bold text-muted-foreground/60 italic hover:text-primary transition-colors cursor-default">#IndianCrochetDesigns</span>
+               <span className="text-[11px] font-bold text-muted-foreground/60 italic hover:text-primary transition-colors cursor-default">#HandmadeCrochetAccessories</span>
+               <span className="text-[11px] font-bold text-muted-foreground/60 italic hover:text-primary transition-colors cursor-default">#CrochetGiftsForWomen</span>
+               <span className="text-[11px] font-bold text-muted-foreground/60 italic hover:text-primary transition-colors cursor-default">#CrochetBabyGiftsIndia</span>
+               <span className="text-[11px] font-bold text-muted-foreground/60 italic hover:text-primary transition-colors cursor-default">#CustomHandmadeGiftsIndia</span>
+               <span className="text-[11px] font-bold text-muted-foreground/60 italic hover:text-primary transition-colors cursor-default">#BuyCrochetBagsOnlineIndia</span>
+             </div>
+          </div>
+        </section>
       </div>
     </>
   );
