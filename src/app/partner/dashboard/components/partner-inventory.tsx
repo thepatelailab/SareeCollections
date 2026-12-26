@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Archive, ExternalLink, Package, IndianRupee, Eye, RefreshCw, Loader2, DollarSign, Trash2, AlertTriangle } from 'lucide-react';
+import { Archive, ExternalLink, Package, IndianRupee, Eye, RefreshCw, Loader2, DollarSign, Trash2, AlertTriangle, TrendingDown } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
@@ -36,6 +36,7 @@ export function PartnerInventory() {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [stockInputs, setStockInputs] = useState<Record<string, string>>({});
   const [priceInputs, setPriceInputs] = useState<Record<string, string>>({});
+  const [wholesalePriceInputs, setWholesalePriceInputs] = useState<Record<string, string>>({});
 
   const myProductsQuery = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
@@ -113,6 +114,27 @@ export function PartnerInventory() {
     }
   };
 
+  const handleUpdateWholesalePrice = async (productId: string) => {
+    if (!firestore) return;
+    const newPrice = parseFloat(wholesalePriceInputs[productId]);
+    if (isNaN(newPrice) || newPrice < 0) {
+      toast({ variant: 'destructive', title: 'Invalid Price', description: 'Please enter a valid price.' });
+      return;
+    }
+
+    setUpdatingId(productId);
+    try {
+      const docRef = doc(firestore, 'SareeCollection', productId);
+      await updateDoc(docRef, { wholesalePrice: newPrice });
+      toast({ title: 'Wholesale Updated', description: 'Wholesale price has been updated.' });
+      setWholesalePriceInputs(prev => ({ ...prev, [productId]: '' }));
+    } catch (e) {
+      toast({ variant: 'destructive', title: 'Update Failed' });
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -131,7 +153,6 @@ export function PartnerInventory() {
     );
   }
 
-  // Sort: Archived items at the bottom
   const sortedProducts = [...products].sort((a, b) => {
     if (a.isArchived === b.isArchived) return 0;
     return a.isArchived ? 1 : -1;
@@ -187,62 +208,90 @@ export function PartnerInventory() {
                 </div>
               </div>
 
-              {/* Quick Restock Section */}
               {!product.isArchived && (
-                <div className="p-3 bg-primary/5 rounded-2xl space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-[9px] font-black uppercase tracking-widest text-primary flex items-center gap-1.5">
-                      <RefreshCw className="h-2.5 w-2.5" /> Quick Restock
-                    </Label>
-                    <span className="text-[9px] font-bold opacity-50">Current: {product.stock || 0}</span>
+                <div className="space-y-3">
+                  {/* Quick Restock Section */}
+                  <div className="p-3 bg-primary/5 rounded-2xl space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-[9px] font-black uppercase tracking-widest text-primary flex items-center gap-1.5">
+                        <RefreshCw className="h-2.5 w-2.5" /> Quick Restock
+                      </Label>
+                      <span className="text-[9px] font-bold opacity-50">Current: {product.stock || 0}</span>
+                    </div>
+                    <div className="flex gap-2">
+                      <Input 
+                        type="number" 
+                        placeholder="New qty" 
+                        className="h-8 rounded-lg border-none shadow-sm text-[10px]"
+                        value={stockInputs[product.id] || ''}
+                        onChange={(e) => setStockInputs(prev => ({ ...prev, [product.id]: e.target.value }))}
+                      />
+                      <Button 
+                        size="sm" 
+                        variant="secondary" 
+                        className="h-8 rounded-lg px-2 text-[10px] font-bold"
+                        onClick={() => handleUpdateStock(product.id)}
+                        disabled={updatingId === product.id}
+                      >
+                        {updatingId === product.id ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Sync'}
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex gap-2">
-                    <Input 
-                      type="number" 
-                      placeholder="New qty" 
-                      className="h-8 rounded-lg border-none shadow-sm text-[10px]"
-                      value={stockInputs[product.id] || ''}
-                      onChange={(e) => setStockInputs(prev => ({ ...prev, [product.id]: e.target.value }))}
-                    />
-                    <Button 
-                      size="sm" 
-                      variant="secondary" 
-                      className="h-8 rounded-lg px-2 text-[10px] font-bold"
-                      onClick={() => handleUpdateStock(product.id)}
-                      disabled={updatingId === product.id}
-                    >
-                      {updatingId === product.id ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Sync'}
-                    </Button>
-                  </div>
-                </div>
-              )}
 
-              {/* Price Update Section */}
-              {!product.isArchived && (
-                <div className="p-3 bg-accent/5 rounded-2xl space-y-2 border border-accent/10">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-[9px] font-black uppercase tracking-widest text-accent-foreground flex items-center gap-1.5">
-                      <DollarSign className="h-2.5 w-2.5" /> Update Price
-                    </Label>
-                    <span className="text-[9px] font-bold opacity-50">INR {product.price}</span>
+                  {/* Wholesale Price Update Section */}
+                  <div className="p-3 bg-primary/5 rounded-2xl space-y-2 border border-primary/10">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-[9px] font-black uppercase tracking-widest text-primary flex items-center gap-1.5">
+                        <TrendingDown className="h-2.5 w-2.5" /> Update Wholesale
+                      </Label>
+                      <span className="text-[9px] font-bold opacity-50">INR {product.wholesalePrice || product.price}</span>
+                    </div>
+                    <div className="flex gap-2">
+                      <Input 
+                        type="number" 
+                        placeholder="New wholesale" 
+                        className="h-8 rounded-lg border-none shadow-sm text-[10px]"
+                        value={wholesalePriceInputs[product.id] || ''}
+                        onChange={(e) => setWholesalePriceInputs(prev => ({ ...prev, [product.id]: e.target.value }))}
+                      />
+                      <Button 
+                        size="sm" 
+                        variant="secondary" 
+                        className="h-8 rounded-lg px-2 text-[10px] font-bold"
+                        onClick={() => handleUpdateWholesalePrice(product.id)}
+                        disabled={updatingId === product.id}
+                      >
+                        {updatingId === product.id ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Sync'}
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex gap-2">
-                    <Input 
-                      type="number" 
-                      placeholder="New price" 
-                      className="h-8 rounded-lg border-none shadow-sm text-[10px]"
-                      value={priceInputs[product.id] || ''}
-                      onChange={(e) => setPriceInputs(prev => ({ ...prev, [product.id]: e.target.value }))}
-                    />
-                    <Button 
-                      size="sm" 
-                      variant="default" 
-                      className="h-8 rounded-lg px-2 text-[10px] font-bold bg-accent text-accent-foreground hover:bg-accent/80"
-                      onClick={() => handleUpdatePrice(product.id)}
-                      disabled={updatingId === product.id}
-                    >
-                      {updatingId === product.id ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Update'}
-                    </Button>
+
+                  {/* Price Update Section */}
+                  <div className="p-3 bg-accent/5 rounded-2xl space-y-2 border border-accent/10">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-[9px] font-black uppercase tracking-widest text-accent-foreground flex items-center gap-1.5">
+                        <DollarSign className="h-2.5 w-2.5" /> Update Retail
+                      </Label>
+                      <span className="text-[9px] font-bold opacity-50">INR {product.price}</span>
+                    </div>
+                    <div className="flex gap-2">
+                      <Input 
+                        type="number" 
+                        placeholder="New price" 
+                        className="h-8 rounded-lg border-none shadow-sm text-[10px]"
+                        value={priceInputs[product.id] || ''}
+                        onChange={(e) => setPriceInputs(prev => ({ ...prev, [product.id]: e.target.value }))}
+                      />
+                      <Button 
+                        size="sm" 
+                        variant="default" 
+                        className="h-8 rounded-lg px-2 text-[10px] font-bold bg-accent text-accent-foreground hover:bg-accent/80"
+                        onClick={() => handleUpdatePrice(product.id)}
+                        disabled={updatingId === product.id}
+                      >
+                        {updatingId === product.id ? <Loader2 className="h-3 w-3 animate-spin" /> : 'Update'}
+                      </Button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -266,7 +315,6 @@ export function PartnerInventory() {
                   {updatingId === product.id ? <Loader2 className="h-4 w-4 animate-spin" /> : product.isArchived ? <RefreshCw className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
                 </Button>
 
-                {/* Permanent Delete Action - Only for Archived Items to Save Cost */}
                 {product.isArchived && (
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
