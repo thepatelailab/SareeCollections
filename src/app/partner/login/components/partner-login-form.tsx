@@ -3,10 +3,6 @@
 
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-} from 'firebase/auth';
 import { useAuth, useFirestore } from '@/firebase';
 import { doc, setDoc, getDocs, collection, query, where, getDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
@@ -21,7 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import { Loader2, ShieldCheck, AlertCircle } from 'lucide-react';
 import { useAppContext } from '@/components/providers/app-provider';
 import Link from 'next/link';
 
@@ -42,11 +38,14 @@ export function PartnerLoginForm() {
   const getApprovedRequest = async (emailToCheck: string) => {
     if (!firestore) return null;
     const cleanEmail = emailToCheck.trim().toLowerCase();
+    
+    // Check both lowercase and exact to ensure we catch the approval record
     const q = query(
       collection(firestore, 'wholesalerRequests'), 
-      where('email', '==', cleanEmail),
+      where('email', 'in', [cleanEmail, emailToCheck.trim()]),
       where('status', '==', 'approved')
     );
+    
     const snap = await getDocs(q);
     if (!snap.empty) {
       return snap.docs[0].data();
@@ -59,10 +58,13 @@ export function PartnerLoginForm() {
     setIsLoading(true);
 
     try {
-      // Step 1: Check for an approved partner request (Case-insensitive)
+      // Step 1: Dynamic import Auth functions to prevent SSR prototype errors
+      const { signInWithEmailAndPassword, createUserWithEmailAndPassword } = await import('firebase/auth');
+
+      // Step 2: Verify the email is actually approved by Admin
       const approvedRequest = await getApprovedRequest(email);
 
-      if (action === 'signup' && !approvedRequest) {
+      if (!approvedRequest) {
         toast({
           variant: 'destructive',
           title: 'Verification Failed',
@@ -73,49 +75,47 @@ export function PartnerLoginForm() {
       }
 
       let finalUser;
-      if (action === 'signup') {
-        try {
+      try {
+        if (action === 'signup') {
           const userCredential = await createUserWithEmailAndPassword(auth, email, password);
           finalUser = userCredential.user;
-        } catch (err: any) {
-          if (err.code === 'auth/email-already-in-use') {
-            // User already has an account, try logging them in instead of failing
-            const userCredential = await signInWithEmailAndPassword(auth, email, password);
-            finalUser = userCredential.user;
-          } else {
-            throw err;
-          }
+        } else {
+          const userCredential = await signInWithEmailAndPassword(auth, email, password);
+          finalUser = userCredential.user;
         }
-      } else {
-        const userCredential = await signInWithEmailAndPassword(auth, email, password);
-        finalUser = userCredential.user;
+      } catch (authErr: any) {
+        // Handle common collisions gracefully
+        if (authErr.code === 'auth/email-already-in-use') {
+          toast({
+            variant: 'destructive',
+            title: 'Account Exists',
+            description: 'You already have an account. Please switch to "Sign In" and use your existing password.',
+          });
+          setIsLoading(false);
+          return;
+        }
+        
+        if (authErr.code === 'auth/invalid-credential' || authErr.code === 'auth/wrong-password') {
+          throw new Error("Invalid password. If you previously registered as a customer, use that password.");
+        }
+        
+        throw authErr;
       }
 
-      // Step 2: Sync role and profile data
+      // Step 3: Sync role and boutique profile data
       const userRef = doc(firestore, 'users', finalUser.uid);
       const userSnap = await getDoc(userRef);
       const currentData = userSnap.exists() ? userSnap.data() : {};
       const currentRole = currentData.role;
 
-      // Upgrade role to wholesaler if they are approved and not already an admin
-      if (approvedRequest && currentRole !== 'admin') {
+      // Force upgrade to wholesaler if they are approved and not an admin
+      if (currentRole !== 'admin') {
         await setDoc(userRef, { 
           role: 'wholesaler',
           businessName: approvedRequest.name,
           email: finalUser.email,
           updatedAt: new Date()
         }, { merge: true });
-      } else if (!approvedRequest && currentRole !== 'admin' && currentRole !== 'wholesaler') {
-        // If they are logging in on the partner page but aren't approved/authorized
-        toast({
-          variant: 'destructive',
-          title: 'Access Restricted',
-          description: 'Your account is not approved for the partner portal.',
-        });
-        await refetchUserProfile();
-        router.push('/');
-        setIsLoading(false);
-        return;
       }
       
       await refetchUserProfile();
@@ -222,7 +222,7 @@ export function PartnerLoginForm() {
                   <Label className="text-[#2D1B2E] font-bold ml-1 text-sm">Approved Email</Label>
                   <Input 
                     type="email" 
-                    placeholder="partner@heritage.com"
+                    placeholder="partner@mycrochethub.in"
                     className="bg-[#EBF1FF] border-none h-14 rounded-xl px-4 text-[#2D1B2E] focus-visible:ring-primary/20 placeholder:text-[#2D1B2E]/30" 
                     value={email} 
                     onChange={e => setEmail(e.target.value)} 
